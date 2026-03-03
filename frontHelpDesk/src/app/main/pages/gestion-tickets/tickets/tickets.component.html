@@ -1,0 +1,431 @@
+<div class="content-wrapper">
+    <div class="content-body">
+  
+        <!-- Basic Alerts start -->
+        <section id="home-page">
+  
+          <div class="container">
+            <div class="row">
+  
+              <div class="col"></div>
+              <div class="col-10">
+                <!-- <h1>Tickets - {{nomEmpresa}}</h1>
+                <h3>Estado de soporte: {{getEstadoEmpresa(estadoEmpresa)}}</h3>
+                <h3>Usuario: {{nomUsuario}}</h3><hr> -->
+
+                <br>
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <h1>{{nomEmpresa}}</h1>
+                  </div>
+                  <div class="form-group col-md-3">
+                    <h3>Soporte: {{getEstadoEmpresa(estadoEmpresa)}}</h3>
+                  </div>
+                  <div class="form-group col-md-3">
+                    <h3>Usuario: {{nomUsuario}}</h3>
+                  </div>
+                </div>
+
+
+                <!-- <div *ngIf="showSpinner" style="display: flex; justify-content: center; padding: 10px;">
+                  <img
+                    class="spinner"
+                    src="https://media.24ways.org/2009/15/assets/img/spinner.png" 
+                    alt="spinner"
+                    height="40"
+                    width="40" />
+                </div> -->
+
+                <div class="form-row">
+                  
+                  <div class="form-group col-md-6">
+                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modalTickets">
+                      + Nuevo ticket
+                    </button>
+                  </div>
+
+                  <div class="form-group col-md-6">
+                    <div class="dropdown float-right">
+                      <button class="btn btn-dark dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        + Agregar Filtros
+                      </button>
+                      <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <a class="dropdown-item" *ngFor="let valor of listaEstadoTicket" (click)="agregarFiltroEstado(valor)" >{{valor.txtEstado}}</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" *ngFor="let valor of listaTecnicos" (click)="agregarFiltroTecnico(valor)" >{{valor.nomTecnico}}</a>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Labels de filtros -->
+                <div *ngIf="etiquetas.length > 0" class="mb-2 text-center">
+                  <span>Filtrar por:</span>
+                  <span class="badge" *ngFor="let etiqueta of etiquetas">
+                    <button type="button" class="btn btn-outline-secondary" (click)="quitarEtiqueta(etiqueta)">{{ etiqueta }}</button>
+                  </span>
+                  <button class="btn btn-secondary" type="button" (click)="aplicarFiltro()">
+                    Aplicar filtro
+                  </button>
+                </div>
+  
+                <div class="table-wrapper-scroll-y my-custom-scrollbar">
+                  
+                  <table class="table table-striped table-bordered mb-0 table-hover">
+                    <thead>
+                      <tr>
+                        <th scope="col">Ticket</th>
+                        <th scope="col">Título</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col">Fecha creación</th>
+                        <th scope="col">Creado por</th>
+                        <th scope="col">Técnico</th>
+                        <th scope="col">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <ng-container *ngIf="listTickets.length; else noRegistros">
+                        <!-- <tr *ngFor="let valor of listTickets" (click)="seleccionarRegistro(valor)">  -->
+                        <tr *ngFor="let valor of listTickets | slice: (page-1) * itemsPerPage : page * itemsPerPage" (click)="seleccionarRegistro(valor)">
+                          <td>{{valor.codTicket}}</td>
+                          <td>{{valor.txtTitulo}}</td>
+                          <td>{{valor.txtDesc}}</td>
+                          <td>{{formatTimestamp(valor.fecCreacion)}}</td>
+                          <td>{{buscarUsuarioEmpresa(+valor.codCliente)}}</td> <!-- usar funcion para buscar con idUsurio y empresa-->
+                          <td>
+                            <div [ngStyle]="{'border-radius': '10px', 'background-color': getColorTecnico(valor), 'padding': '5px 20px', 'color': 'white'}">
+                              {{buscarTenico(valor.codTecnico)}}
+                              <!-- {{valor.codTecnico}} -->
+                            </div>
+                          </td>
+                          <td>
+                            <div [ngStyle]="{'border-radius': '10px', 'background-color': getColorEstado(valor), 'padding': '5px 20px', 'color': 'white'}">
+                              {{buscarEstadoTicket(valor.codEstado)}}
+                            </div>
+                          </td>
+                        </tr>
+                      </ng-container>
+                    </tbody>
+                  </table>
+
+                  <ng-template #noRegistros>
+                    <tr style="text-align: center;">
+                      <td colspan="7">No existen registros</td>
+                    </tr>
+                  </ng-template>
+                </div>
+
+                <!-- Paginacion -->
+                <br>
+                <ngb-pagination 
+                  [collectionSize]="totalItems" 
+                  [(page)]="page" 
+                  [pageSize]="itemsPerPage"
+                  aria-label="Default pagination">
+                </ngb-pagination>
+  
+              </div>
+              <div class="col"></div>
+              
+            </div>
+
+
+            <div class="row">
+              <div class="col"></div>
+              <div class="col-10">    
+                <hr>
+
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <h4>Estado de ticket: {{statusTicket}}</h4>
+                  </div>
+                </div>
+
+                <!-- BOTON para creacion de un comentario para el TICKET seleccionado -->
+                <!-- <div *ngIf="showSpinner" style="display: flex; justify-content: center; padding: 10px;">
+                  <img
+                    class="spinner"
+                    src="https://media.24ways.org/2009/15/assets/img/spinner.png" 
+                    alt="spinner"
+                    height="40"
+                    width="40" />
+                </div> -->
+  
+                 <div class="form-row" >
+                  <div class="form-group col-md-2">
+                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modalComentarios" [disabled]="!selectedRecord">
+                      + Nuevo comentario
+                    </button>
+                  </div>
+                  <div class="form-group col-md-2">
+                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modalReasignacion" [disabled]="!selectedRecord">
+                      Re-asignar ticket
+                    </button>
+                  </div>
+                </div>
+
+                <div class="table-wrapper-scroll-y my-custom-scrollbar">
+                  <table class="table table-striped table-bordered mb-0 table-hover">
+                    <thead>
+                      <tr>
+                        <th scope="col">Fecha & hora</th>
+                        <th scope="col">Comentario</th>
+                        <!-- <th scope="col">Cliente</th> -->
+                        <th scope="col">Usuario</th>
+                        <th scope="col">Técnico</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <ng-container *ngIf="listComentarios.length; else noRegistros">
+                        <tr *ngFor="let valor of listComentarios | slice: (pageComent-1) * itemsPerPageComent : pageComent * itemsPerPageComent">
+                          <td>{{formatTimestamp(valor.fecCreacion)}}</td>
+                          <td>{{valor.txtComentario}}</td>
+                          <!-- <td>{{valor.codCliente}}</td> -->
+                          <td>{{valor.codUsuario}}</td>
+                          <td>
+                            <div [ngStyle]="{'border-radius': '10px', 'background-color': getColorTecnico(valor), 'padding': '5px 20px', 'color': 'white'}">
+                              {{buscarTenico(valor.codTecnico)}}
+                            </div>
+                          </td>
+                        </tr>
+                      </ng-container>
+                    </tbody>
+                  </table>
+
+                  <ng-template #noRegistros>
+                    <tr style="text-align: center;">
+                      <td colspan="7">No existen registros</td>
+                    </tr>
+                  </ng-template>
+                </div>
+
+                <!-- Paginacion Comentario -->
+                <br>
+                <ngb-pagination 
+                  [collectionSize]="totalItemsComent" 
+                  [(page)]="pageComent" 
+                  [pageSize]="itemsPerPageComent"
+                  aria-label="Default pagination">
+                </ngb-pagination>
+
+
+              </div>
+              <div class="col"></div>
+              
+            </div>
+  
+          </div>
+         
+        </section>
+        <!-- Basic Alerts end -->
+    </div>
+  </div>
+
+<!-- Modal 1 -->
+<div class="modal fade" id="modalTickets" tabindex="-1" role="dialog" aria-labelledby="modalTicketsTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">NUEVO TICKET</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <div class="modal-body">
+
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label>Título</label>
+              <input type="text" formControlName="inputTitulo" class="form-control" [ngClass]="{ 'is-invalid': submitted && f.inputTitulo.errors }"/>
+              <div *ngIf="submitted && f.inputTitulo.errors" class="invalid-feedback">
+                  <div *ngIf="f.inputTitulo.errors.required">Titulo es requerido</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label>Descripción</label>
+              <textarea type="text" formControlName="inputDescripcion" class="form-control" [ngClass]="{ 'is-invalid': submitted && f.inputDescripcion.errors }" rows="3"></textarea>
+              <div *ngIf="submitted && f.inputDescripcion.errors" class="invalid-feedback">
+                  <div *ngIf="f.inputDescripcion.errors.required">Descripción es requerido</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <!-- <div class="form-group col-md-6">
+              <label>Cliente/Empresa</label>
+              <input type="text" formControlName="inputCliente" class="form-control" [ngClass]="{ 'is-invalid': submitted && f.inputCliente.errors }" placeholder="Idedntificación"/>
+              <div *ngIf="submitted && f.inputCliente.errors" class="invalid-feedback">
+                  <div *ngIf="f.inputCliente.errors.required">Cliente es requerido</div>
+              </div>
+            </div> -->
+            
+            <div class="form-group col-md-6">
+              <label>Técnico</label>
+              <select formControlName="inputTecnicoTicket" class="form-control" [ngClass]="{ 'is-invalid': submitted && f.inputTecnicoTicket.errors }">
+                <option [value]="item.codTecnico" *ngFor="let item of listaTecnicos">{{item.nomTecnico}}</option>
+              </select>
+              <div *ngIf="submitted && f.inputTecnicoTicket.errors" class="invalid-feedback">
+                  <div *ngIf="f.inputTecnicoTicket.errors.required">Técnico es requerido</div>
+              </div>
+            </div>
+
+            <div class="form-group col-md-6">
+              <label>Estado</label>
+              <!-- <select [(ngModel)]="seleccionadoEstadoTicket" formControlName="inputEstadoTicket" class="form-control" [ngClass]="{ 'is-invalid': submitted && f.inputEstadoTicket.errors }"> -->
+              <select formControlName="inputEstadoTicket" class="form-control" [ngClass]="{ 'is-invalid': submitted && f.inputEstadoTicket.errors }">
+                <option [value]="item.codEstado" *ngFor="let item of listaEstadoTicket">{{item.txtEstado}}</option>
+              </select>
+              <div *ngIf="submitted && f.inputEstadoTicket.errors" class="invalid-feedback">
+                  <div *ngIf="f.inputEstadoTicket.errors.required">Estado es requerido</div>
+              </div>
+            </div>
+          </div>
+          <!-- <div class="form-row">
+            <div class="form-group col-md-12">
+              <label>Estado</label>
+              <select formControlName="inputEstadoTicket" class="form-control" [ngClass]="{ 'is-invalid': submitted && f.inputEstadoTicket.errors }">
+                <option [value]="item.id" *ngFor="let item of listaEstadoTicket">{{item.nombre}}</option>
+              </select>
+              <div *ngIf="submitted && f.inputEstadoTicket.errors" class="invalid-feedback">
+                  <div *ngIf="f.inputEstadoTicket.errors.required">Estado es requerido</div>
+              </div>
+            </div>
+          </div> -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Salir</button>
+          <!-- <button type="button" class="btn btn-primary">Guardar</button> -->
+          <div class="form-group">
+            <button class="btn btn-primary" style="width: 100%;">Crear</button>
+          </div>
+        </div>
+      </form>
+      
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="modalComentarios" tabindex="-1" role="dialog" aria-labelledby="modalComentariosTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">NUEVO COMENTARIO</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <form [formGroup]="registerFormComentario" (ngSubmit)="onSubmitComentario()">
+        <div class="modal-body">
+
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label>Código de Ticket</label>
+              <input type="number" formControlName="inputCodTicketComent" class="form-control" [ngClass]="{ 'is-invalid': submittedComentario && f1.inputCodTicketComent.errors }" />
+              <div *ngIf="submittedComentario && f1.inputCodTicketComent.errors" class="invalid-feedback">
+                  <div *ngIf="f1.inputCodTicketComent.errors.required">Cod Ticket es requerido</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label>Comentario</label>
+              <input type="text" formControlName="inputComentario" class="form-control" [ngClass]="{ 'is-invalid': submittedComentario && f1.inputComentario.errors }"/>
+              <div *ngIf="submittedComentario && f1.inputComentario.errors" class="invalid-feedback">
+                  <div *ngIf="f1.inputComentario.errors.required">Comentario es requerido</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label>Estado</label>
+              <select formControlName="inputEstadoTicketCom" class="form-control" [ngClass]="{ 'is-invalid': submittedComentario && f1.inputEstadoTicketCom.errors }">
+                <option [value]="item.codEstado" *ngFor="let item of listaEstadoTicket">{{item.txtEstado}}</option>
+              </select>
+              <div *ngIf="submittedComentario && f1.inputEstadoTicketCom.errors" class="invalid-feedback">
+                  <div *ngIf="f1.inputEstadoTicketCom.errors.required">Estado es requerido</div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+        <div class="modal-footer">
+          <div class="form-group">
+            <button class="btn btn-primary" style="width: 100%;">Agregar</button>
+          </div>
+        </div>
+      </form>
+      
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal -->
+<div class="modal fade" id="modalReasignacion" tabindex="-1" role="dialog" aria-labelledby="modalReasignacionTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">REASIGNAR TICKET</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <form [formGroup]="registerFormReasignacion" (ngSubmit)="onSubmitReasignarTicket()">
+        <div class="modal-body">
+
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label>Código de Ticket</label>
+              <input type="number" formControlName="inputCodTicketComentRe" class="form-control" [ngClass]="{ 'is-invalid': submittedReasignacion && f2.inputCodTicketComentRe.errors }" />
+              <div *ngIf="submittedReasignacion && f2.inputCodTicketComentRe.errors" class="invalid-feedback">
+                  <div *ngIf="f2.inputCodTicketComentRe.errors.required">Cod Ticket es requerido</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <label>Comentario</label>
+              <input type="text" formControlName="inputComentarioRe" class="form-control" [ngClass]="{ 'is-invalid': submittedReasignacion && f2.inputComentarioRe.errors }"/>
+              <div *ngIf="submittedReasignacion && f2.inputComentarioRe.errors" class="invalid-feedback">
+                  <div *ngIf="f2.inputComentarioRe.errors.required">Comentario es requerido</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-12">
+              <!-- <label>Tecnico</label>
+              <input type="text" formControlName="inputTecnicoRe" class="form-control" [ngClass]="{ 'is-invalid': submittedReasignacion && f2.inputTecnicoRe.errors }" placeholder="Código tecnico"/>
+              <div *ngIf="submittedReasignacion && f2.inputTecnicoRe.errors" class="invalid-feedback">
+                  <div *ngIf="f2.inputTecnicoRe.errors.required">Tecnico es requerido</div>
+              </div> -->
+              <label>Técnico</label>
+              <select formControlName="inputTecnicoRe" class="form-control" [ngClass]="{ 'is-invalid': submittedReasignacion && f2.inputTecnicoRe.errors }">
+                <option [value]="item.codTecnico" *ngFor="let item of listaTecnicos">{{item.nomTecnico}}</option>
+              </select>
+              <div *ngIf="submittedReasignacion && f2.inputTecnicoRe.errors" class="invalid-feedback">
+                  <div *ngIf="f2.inputTecnicoRe.errors.required">Técnico es requerido</div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+        <div class="modal-footer">
+          <div class="form-group">
+            <button class="btn btn-primary" style="width: 100%;">Reasignar</button>
+          </div>
+        </div>
+      </form>
+      
+    </div>
+  </div>
+</div>
+  
+  
+  

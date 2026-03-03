@@ -1,0 +1,90 @@
+<div class="content-wrapper">
+  <div class="content-body">
+
+      <!-- Basic Alerts start -->
+      <section id="home-page">
+
+        <div class="container">
+          <div class="row">
+
+            <div class="col"></div>
+            <div class="col-10">
+              
+              <hr>
+              <h1>BIENES O TÍTULOS VALORES ADJUDICADOS O RECIBIDOS EN DACIÓN EN PAGO</h1><hr>
+              <h1>Estructura C04</h1><hr>
+
+              <div class="form-row">
+                <div class="form-group col-md-3">
+                  <label>Codigo de entidad</label>
+                  <input type="text" class="form-control" id="inputCodEntidad" value={{empresa.numRuc}} disabled>
+                </div>
+                <div class="form-group col-md-3">
+                  <label>Fecha de datos</label>
+                  <input type="date" class="form-control" id="inputFecDatos" [(ngModel)]="fechaDatos">
+                </div>
+                <div class="form-group col-md-3">
+                  <button class="btn btn-success" style="width: 100%; height: 100%;" (click)="alertWithSuccess()">Visualizar datos</button>
+                  <!-- <button type="submit"  style="width: 100%; height: 100%;" class="btn btn-warning">Previsualizar datos en tabla</button> -->
+                </div>
+              </div>
+
+
+              <hr>
+              <div class="table-wrapper-scroll-y my-custom-scrollbar">
+                <table class="table table-striped table-bordered mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">N° Operacion</th>
+                      <th scope="col">Identificacion</th>
+                      <th scope="col">Tipo Bien</th>
+                      <th scope="col">Nombre emisor</th>
+                      <th scope="col">Fecha emision</th>
+                      <th scope="col">Valor nominal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let valor of dacionespago">
+                      <td>{{valor.numOperacion}}</td>
+                      <td>{{valor.idSujeto}}</td>
+                      <td>{{valor.codTipoBien}}</td>
+                      <td>{{valor.nombreEmisor}}</td>
+                      <td>{{valor.fecEmision}}</td>
+                      <td>{{valor.valNominal}}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              
+
+            </div>
+            <div class="col"></div>
+            
+          </div>
+
+          <div class="row">
+            <div class="col"></div>
+            <div class="col-11">
+
+              <hr style="color: black;" />
+              <div class="form-row">
+                <div class="form-group col-md-2"></div>
+                
+                <div class="form-group col-md-8">
+                  <button type="button" style="width: 100%;" class="btn btn-primary" (click)="alertGenEstructuraC04()">Generar resporte SEPS</button>
+                </div>
+                
+                <div class="form-group col-md-2"></div>
+              </div>
+              
+            </div>
+            <div class="col"></div>
+          </div>
+        </div>
+       
+      </section>
+      <!-- Basic Alerts end -->
+  </div>
+</div>
+
+
